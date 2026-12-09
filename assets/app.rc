@@ -1,0 +1,35 @@
+// Archi-X - Windows Resource Script
+#include <winuser.h>
+
+// Version Info
+1 VERSIONINFO
+FILEVERSION 1,0,0,0
+PRODUCTVERSION 1,0,0,0
+FILEFLAGSMASK 0x3fL
+FILEFLAGS 0x0L
+FILEOS 0x40004L
+FILETYPE 0x1L
+FILESUBTYPE 0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904b0"
+        BEGIN
+            VALUE "CompanyName", "elalc\0"
+            VALUE "FileDescription", "Archi-X - Organizador de archivos inteligente\0"
+            VALUE "FileVersion", "1.0.0\0"
+            VALUE "InternalName", "archi-x\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 elalc\0"
+            VALUE "OriginalFilename", "archi-x.exe\0"
+            VALUE "ProductName", "Archi-X\0"
+            VALUE "ProductVersion", "1.0.0\0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END
+
+// Manifest for DPI awareness and Common Controls 6.0
+1 RT_MANIFEST "app.manifest"

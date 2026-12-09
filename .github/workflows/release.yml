@@ -1,0 +1,53 @@
+name: Release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-publish:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
+
+      - name: Compilar release
+        run: cargo build --release
+
+      - name: Empaquetar portable
+        shell: pwsh
+        run: |
+          $stage = "release_stage"
+          New-Item -ItemType Directory -Force -Path $stage | Out-Null
+          Copy-Item "target\release\archi-x.exe" -Destination $stage
+          Copy-Item "README.md" -Destination $stage -ErrorAction SilentlyContinue
+          Copy-Item "LICENSE" -Destination $stage -ErrorAction SilentlyContinue
+          Compress-Archive -Path (Join-Path $stage "*") -DestinationPath "archi-x-$env:GITHUB_REF_NAME.zip"
+
+      - name: Subir assets al release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload "$GITHUB_REF_NAME" archi-x-latest.exe --clobber || true
+          gh release upload "$GITHUB_REF_NAME" "archi-x-$GITHUB_REF_NAME.zip" --clobber
+          cp target\release\archi-x.exe archi-x-latest.exe
+
+El binario directo no debe empaquetarse (sólo zip versionado + alias estable). La última línea copia el exe como alias. El workflow usa `gh release upload` con el token automático, no consumiendo límites externos porque GitHub Actions ya tiene el token del repo.
+
+Pero el alias archi-x-latest.exe debe ser el binario directo. La última línea lo hace. Perfecto.
+
+Ahora, para que el auto-update sea robusto y no agote límites, la app debe buscar el alias estable en releases. Necesito implementar el updater en el código Rust. Voy a crear un módulo `updater` con la lógica.
